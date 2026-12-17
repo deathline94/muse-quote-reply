@@ -1,28 +1,71 @@
 # Muse.ai Quote Selected Text & Partial Reply
 
-Muse.ai (Meta Muse) lets you reply to an entire message, but there is no built-in way to highlight just one sentence or paragraph from an agent response and quote only that part in your reply. This lightweight userscript adds a floating Quote button whenever you select text in a response and drops it straight into the chat input as a Markdown blockquote.
+**Quote-reply to just one part of a Muse answer — highlight the text, click Quote, done.**
 
-No frameworks, no tracking, no bloat. Just one small script for Firefox and Chromium browsers.
+Muse (muse.ai) lets you reply to a whole message, but there's no built-in way to highlight one sentence or paragraph from an agent response and quote only that part. I kept copy-pasting excerpts and manually adding `>` in front of every line, so I wrote this little userscript to do it for me.
+
+Select any text in a response, a floating **Quote** button appears above your selection, click it and the excerpt lands in the chat composer as a Markdown blockquote with the cursor right below it, ready for your reply. That's it. No frameworks, no tracking, no bloat — one file, zero dependencies.
 
 ## Install
 
-You need a userscript manager first: [Violentmonkey](https://violentmonkey.github.io/) or [Tampermonkey](https://www.tampermonkey.net/). Then install the script:
+You need a userscript manager first: [Violentmonkey](https://violentmonkey.github.io/) (what I use) or [Tampermonkey](https://www.tampermonkey.net/). Then pick whichever mirror you like — they all auto-update from this repo:
 
-[Install muse-quote-reply.user.js](https://raw.githubusercontent.com/deathline94/muse-quote-reply/main/muse-quote-reply.user.js)
+| Where | Link |
+|---|---|
+| GreasyFork | [Install from GreasyFork](https://greasyfork.org/en/scripts/611213-muse-ai-quote-selected-text-partial-reply) |
+| ScriptCat | [Install from ScriptCat](https://scriptcat.org/en/script-show-page/9676) |
+| OpenUserJS | [Install from OpenUserJS](https://openuserjs.org/scripts/deathline94/Muse.ai_Quote_Selected_Text_Partial_Reply) |
+| Direct | [muse-quote-reply.user.js](https://raw.githubusercontent.com/deathline94/muse-quote-reply/main/muse-quote-reply.user.js) |
 
-## What it does
+## How it works
 
-- Highlight any part of a response on `muse.ai` and a compact **Quote** button appears right above your selection.
-- Click **Quote** to insert the selected lines as a Markdown blockquote (`> ...`) into the chat composer and focus the input right below it so you can type your answer right away.
-- Handles single-line and multi-line selections cleanly.
-- Lets you quote multiple different parts in the same reply, appending each new quote on its own block with clean spacing.
-- Adapts automatically to dark and light page themes and renders inside an isolated Shadow DOM so page styles never break it.
-- Dismisses cleanly when you press `Escape`, click outside, or clear the selection.
-- Ignores navigation sidebars, buttons, search boxes, the chat input itself, and login screens without a chat composer.
+1. Highlight any part of a Muse response — one line or twenty.
+2. A compact **Quote** button pops up right above your selection.
+3. Click it. The text is inserted into the composer like this, and the input is focused right under it:
 
-## Notes
+   > the exact part you highlighted
 
-- Tested primarily on Firefox with Violentmonkey. Works with Tampermonkey too.
-- Supports both standard React textareas and rich `contenteditable` / Lexical editors.
-- Uses `@grant none`, zero external dependencies, and no `innerHTML` / `outerHTML` so strict CSP and Trusted Types policies stay happy.
-- MIT licensed.
+4. Type your reply underneath and send. Want to quote another part too? Highlight, Quote again — each quote gets its own block with clean spacing.
+
+Press `Escape`, click outside, or clear the selection and the button goes away.
+
+## Features
+
+- **Partial replies** — quote a single sentence instead of the whole message, like quote-reply in a forum or chat app.
+- **Multi-line and multiple quotes** in the same reply, appended cleanly.
+- **Dark/light aware** — adapts to your theme automatically.
+- **Shadow DOM isolated** — page styles can't break it, and it can't break the page.
+- **Smart about what to ignore** — sidebars, buttons, search boxes, the chat input itself, and login screens never trigger it.
+- **Works with Muse's composer** — both standard React textareas and rich `contenteditable` / Lexical editors, keeping the native undo stack.
+- **Private by design** — `@grant none`, no network calls, no tracking, no storage. It never reads or sends your chats anywhere; it only touches your selection and the composer.
+- **CSP-friendly** — no `innerHTML`/`outerHTML`, so strict Content Security Policy and Trusted Types setups stay happy.
+
+## Compatibility
+
+- Tested on **Firefox + Violentmonkey** (my daily setup). Works with **Tampermonkey** too, including Chromium browsers.
+- Runs on `muse.ai` and its subdomains only.
+
+## FAQ
+
+**Is this an official Muse/Meta feature?**
+No. It's a small open-source userscript I wrote for myself and shared. Not affiliated with Meta.
+
+**Does it send my conversations anywhere?**
+No. There's no server, no analytics, no network code at all. Open the file and check — it's one readable script.
+
+**Why doesn't the Quote button show up?**
+Make sure you're selecting text inside an agent response (not the sidebar, buttons, or the input box), and that your userscript manager has the script enabled for muse.ai. If Muse changes its page layout, open an issue and I'll fix it.
+
+**Can I quote from my own messages too?**
+Yes — any selectable text in the conversation works, not just agent responses.
+
+**Does it work on mobile?**
+Userscript managers are mainly a desktop thing. If your mobile browser supports Violentmonkey/Tampermonkey, it should work the same way, but I haven't tested it there.
+
+## Contributing / issues
+
+Bug, idea, or Muse changed something and it broke? [Open an issue](https://github.com/deathline94/muse-quote-reply/issues). If it saves you the copy-paste dance, a ⭐ on the repo helps other Muse users find it.
+
+## Licence
+
+[MIT](LICENSE) — do what you want with it.
