@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Muse.ai Quote Selected Text & Partial Reply
 // @namespace    https://github.com/deathline94
-// @version      1.0.0
-// @description  Select any part of a Muse.ai (Meta Muse) response and click the floating Quote button to quote just that excerpt directly in your chat reply.
+// @version      1.0.1
+// @description  Quote reply for Muse.ai (Meta Muse): highlight/select any text in an AI chat response and click the floating Quote button to insert just that excerpt into your reply as a Markdown blockquote. Partial reply, multi-line & multiple quotes, dark/light themes, zero dependencies, no tracking.
 // @author       deathline94
 // @license      MIT
 // @copyright    2026, deathline94 (https://github.com/deathline94)
@@ -16,6 +16,12 @@
 // @match        https://*.muse.ai/*
 // @run-at       document-idle
 // @grant        none
+// @tag          muse
+// @tag          muse.ai
+// @tag          quote-reply
+// @tag          partial-reply
+// @tag          ai-chat
+// @tag          productivity
 // ==/UserScript==
 
 (() => {
