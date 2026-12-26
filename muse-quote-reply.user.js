@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         Muse.ai Quote Selected Text & Partial Reply
+// @name         Muse.ai & Gemini Quote Selected Text & Partial Reply
 // @namespace    https://github.com/deathline94
-// @version      1.0.1
-// @description  Quote reply for Muse.ai (Meta Muse): highlight/select any text in an AI chat response and click the floating Quote button to insert just that excerpt into your reply as a Markdown blockquote. Partial reply, multi-line & multiple quotes, dark/light themes, zero dependencies, no tracking.
+// @version      1.1.0
+// @description  Quote reply for Muse.ai (Meta Muse) and Google Gemini (gemini.google.com): highlight/select any text in an AI chat response and click the floating Quote button to insert just that excerpt into your reply as a Markdown blockquote. Partial reply, multi-line & multiple quotes, dark/light themes, zero dependencies, no tracking.
 // @author       deathline94
 // @license      MIT
 // @copyright    2026, deathline94 (https://github.com/deathline94)
@@ -14,10 +14,13 @@
 // @compatible   firefox Violentmonkey (tested), Tampermonkey
 // @match        https://muse.ai/*
 // @match        https://*.muse.ai/*
+// @match        https://gemini.google.com/*
 // @run-at       document-idle
 // @grant        none
 // @tag          muse
 // @tag          muse.ai
+// @tag          gemini
+// @tag          google-gemini
 // @tag          quote-reply
 // @tag          partial-reply
 // @tag          ai-chat
@@ -29,9 +32,9 @@
 
   const HOST_ID = 'muse-quote-reply-host';
   const EDITABLE_SELECTOR =
-    'input, textarea, [contenteditable="true"], [contenteditable=""], [role="textbox"]';
+    'input, textarea, rich-textarea, [contenteditable="true"], [contenteditable=""], [role="textbox"]';
   const CHROME_SELECTOR =
-    'nav, aside, [role="navigation"], [role="menu"], [role="menubar"], [role="listbox"], [role="tablist"], button, [role="button"]';
+    'nav, aside, [role="navigation"], [role="menu"], [role="menubar"], [role="listbox"], [role="tablist"], button, [role="button"], bard-sidenav, mat-sidenav';
   const COMPOSER_SELECTOR =
     'div[contenteditable="true"], [contenteditable="true"][role="textbox"], textarea';
 
@@ -130,7 +133,11 @@
   }
 
   function isDarkPage() {
-    const candidates = [document.body, document.documentElement];
+    const candidates = [
+      document.body,
+      document.documentElement,
+      document.querySelector('main, [role="main"]'),
+    ];
     for (const el of candidates) {
       if (!el) continue;
       const bg = parseCssColor(getComputedStyle(el).backgroundColor);
@@ -277,7 +284,7 @@
       if (el.getAttribute('aria-disabled') === 'true' || el.getAttribute('aria-hidden') === 'true') {
         continue;
       }
-      if (el.closest('nav, aside, [role="navigation"]')) continue;
+      if (el.closest('nav, aside, [role="navigation"], bard-sidenav, mat-sidenav')) continue;
 
       if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
         if (el.type === 'search') continue;
@@ -292,7 +299,7 @@
       if (rect.width < 120 || rect.height < 18) continue;
 
       let score = 0;
-      if (el.hasAttribute('data-lexical-editor')) score += 5;
+      if (el.hasAttribute('data-lexical-editor') || el.classList.contains('ql-editor')) score += 5;
       if (el.getAttribute('role') === 'textbox' || el.tagName === 'TEXTAREA') score += 3;
       if (rect.bottom > window.innerHeight * 0.45) score += 4;
       if (el.closest('main, [role="main"], form')) score += 2;
@@ -363,11 +370,11 @@
     const commonEl = closestEl(range.commonAncestorContainer);
     if (!anchorEl || !focusEl || !commonEl) return null;
 
-    const composerForm = composer.closest('form');
+    const composerContainer = composer.closest('form, input-area-v2, rich-textarea');
     if (
-      isExcludedElement(anchorEl, composer, composerForm) ||
-      isExcludedElement(focusEl, composer, composerForm) ||
-      isExcludedElement(commonEl, composer, composerForm)
+      isExcludedElement(anchorEl, composer, composerContainer) ||
+      isExcludedElement(focusEl, composer, composerContainer) ||
+      isExcludedElement(commonEl, composer, composerContainer)
     ) {
       return null;
     }
@@ -546,11 +553,32 @@
     return true;
   }
 
+  function execInsertLines(text) {
+    const lines = text.split('\n');
+    let anyInserted = false;
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i]) {
+        if (document.execCommand('insertText', false, lines[i])) {
+          anyInserted = true;
+        }
+      }
+      if (i < lines.length - 1) {
+        if (
+          document.execCommand('insertParagraph', false) ||
+          document.execCommand('insertLineBreak', false)
+        ) {
+          anyInserted = true;
+        }
+      }
+    }
+    return anyInserted;
+  }
+
   function finishContentEditableFallback(composer, addition, beforeNorm) {
-    // Strategy 2: Native browser insertText (keeps undo stack and native input events).
+    // Strategy 2: Native browser line-by-line insertText + insertParagraph (preserves newlines in Quill/contenteditable and undo stack).
     placeCaretAtEnd(composer);
     try {
-      if (document.execCommand('insertText', false, addition)) {
+      if (execInsertLines(addition)) {
         if (getEditableText(composer).trim() !== beforeNorm) {
           placeCaretAtEnd(composer);
           return true;
